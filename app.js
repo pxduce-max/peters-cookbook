@@ -69,6 +69,33 @@ for (const label of ['All recipes', ...Object.keys(accents)]) {
 search.addEventListener('input', drawCards);
 drawCards();
 
+const surpriseStart = document.querySelector('#surprise-start');
+const surpriseResult = document.querySelector('#surprise-result');
+const surpriseNext = document.querySelector('#surprise-next');
+const surpriseTitle = document.querySelector('#surprise-title');
+const surpriseDescription = document.querySelector('#surprise-description');
+const surpriseOpen = document.querySelector('#surprise-open');
+let lastSuggestion;
+
+function suggestRecipe() {
+  const choices = recipes.length > 1
+    ? recipes.filter(recipe => recipe !== lastSuggestion)
+    : recipes;
+  const recipe = choices[Math.floor(Math.random() * choices.length)];
+  if (!recipe) return;
+  lastSuggestion = recipe;
+  surpriseResult.hidden = false;
+  surpriseTitle.textContent = recipe.title;
+  surpriseDescription.textContent = recipe.description;
+  surpriseOpen.href = '#recipe/' + recipe.id;
+}
+
+surpriseStart.addEventListener('click', () => {
+  suggestRecipe();
+  if (!surpriseResult.hidden) surpriseOpen.focus();
+});
+surpriseNext.addEventListener('click', suggestRecipe);
+
 const originals = new Map();
 for (const recipe of recipes) originals.set(recipe.pdf, recipe);
 const pdfList = document.querySelector('#pdf-list');
